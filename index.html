@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-bs-theme="light" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="FreeArt — museu virtual e rede social para artistas independentes">
+<title>FreeArt — Museu Virtual & Rede Social</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+<link rel="icon" type="image/svg+xml" href="img/logo.svg">
+<link rel="stylesheet" href="css/sytle.css">
+
+<script src="js/auth.js"></script>
+</head>
+<body>
+
+<!-- TELA DE LOGIN / CADASTRO (aparece antes do site; ver js/auth.js) -->
+<div class="auth" id="authGate" role="region" aria-label="Entrar no FreeArt" hidden>
+  <div class="auth-left">
+    <div class="auth-brand"><svg viewBox="426 310 409 632" aria-hidden="true" focusable="false" class="auth-logo">
+        <path fill="currentColor" d="M428 478Q428 449 452 447Q462 446 470 452L595 532Q570 545 570 572L570 930Q570 940 561 937L445 858Q428 846 428 828Z"/>
+        <path fill="currentColor" d="M484 437L815 315Q833 309 833 330L833 398Q833 438 795 455L622 521Z"/>
+        <path fill="currentColor" d="M594 598L773 529Q791 523 791 545L791 602Q791 642 750 662L596 721Q593 722 593 718L593 600Z"/>
+      </svg><span>FreeArt</span></div>
+    <h1 class="auth-title" id="authTitle">Sua arte,<br>agora.</h1>
+
+    <div id="authWelcome" class="auth-view">
+      <p class="auth-lead">O museu virtual e a rede social dos artistas independentes.</p>
+      <button type="button" class="auth-btn auth-btn-light" data-auth-go="register"><i class="bi bi-person-plus" aria-hidden="true"></i> Criar conta</button>
+      <div class="auth-or"><span>ou</span></div>
+      <button type="button" class="auth-btn auth-btn-line" data-auth-go="login"><i class="bi bi-box-arrow-in-right" aria-hidden="true"></i> Já tenho conta</button>
+    </div>
+
+    <div id="authLogin" class="auth-view" hidden>
+      <form id="authLoginForm" novalidate>
+        <label class="auth-label" for="loginId">E-mail ou @usuário</label>
+        <input class="auth-input" id="loginId" autocomplete="username" autocapitalize="none" spellcheck="false">
+        <label class="auth-label" for="loginPw">Senha</label>
+        <div class="auth-pw">
+          <input class="auth-input" id="loginPw" type="password" autocomplete="current-password">
+          <button type="button" class="auth-eye" data-auth-eye="loginPw" aria-label="Mostrar senha" aria-pressed="false"><i class="bi bi-eye" aria-hidden="true"></i></button>
+        </div>
+        <label class="auth-check"><input type="checkbox" id="loginKeep" checked> Manter conectado neste navegador</label>
+        <p class="auth-err" id="loginErr" role="alert"></p>
+        <button class="auth-btn auth-btn-light" id="loginBtn" type="submit">Entrar</button>
+      </form>
+      <p class="auth-foot">Não tem conta? <button type="button" class="auth-link" data-auth-go="register">Criar conta</button></p>
+      <button type="button" class="auth-link" data-auth-go="welcome"><i class="bi bi-arrow-left" aria-hidden="true"></i> Voltar</button>
+    </div>
+
+    <div id="authRegister" class="auth-view" hidden>
+      <form id="authRegForm" novalidate>
+        <label class="auth-label" for="regName">Nome artístico</label>
+        <input class="auth-input" id="regName" autocomplete="name" maxlength="40">
+        <label class="auth-label" for="regHandle">@usuário</label>
+        <input class="auth-input" id="regHandle" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="16" aria-describedby="regHandleHint">
+        <p class="auth-hint" id="regHandleHint">De 3 a 15 caracteres: letras sem acento, números ou _.</p>
+        <label class="auth-label" for="regEmail">E-mail</label>
+        <input class="auth-input" id="regEmail" type="email" autocomplete="email" spellcheck="false">
+        <label class="auth-label" for="regBirth">Data de nascimento <span class="auth-opt">(opcional)</span></label>
+        <input class="auth-input" id="regBirth" type="date" autocomplete="bday">
+        <label class="auth-label" for="regPw">Senha</label>
+        <div class="auth-pw">
+          <input class="auth-input" id="regPw" type="password" autocomplete="new-password" aria-describedby="regPwHint">
+          <button type="button" class="auth-eye" data-auth-eye="regPw" aria-label="Mostrar senha" aria-pressed="false"><i class="bi bi-eye" aria-hidden="true"></i></button>
+        </div>
+        <p class="auth-hint" id="regPwHint">Mínimo de 8 caracteres.</p>
+        <label class="auth-label" for="regPw2">Repita a senha</label>
+        <input class="auth-input" id="regPw2" type="password" autocomplete="new-password">
+        <p class="auth-err" id="regErr" role="alert"></p>
+        <button class="auth-btn auth-btn-light" id="regBtn" type="submit">Criar conta</button>
+      </form>
+      <p class="auth-foot">Já tem conta? <button type="button" class="auth-link" data-auth-go="login">Entrar</button></p>
+      <button type="button" class="auth-link" data-auth-go="welcome"><i class="bi bi-arrow-left" aria-hidden="true"></i> Voltar</button>
+    </div>
+  </div>
+
+  <div class="auth-right" aria-hidden="true">
+    <svg width="0" height="0" style="position:absolute"><defs><linearGradient id="authGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset=".5" stop-color="#9a9a9a" stop-opacity=".8"/><stop offset="1" stop-color="#4a4a4a" stop-opacity=".6"/></linearGradient></defs></svg>
+    <svg viewBox="426 310 409 632" aria-hidden="true" focusable="false" class="auth-big-f">
+        <path  d="M428 478Q428 449 452 447Q462 446 470 452L595 532Q570 545 570 572L570 930Q570 940 561 937L445 858Q428 846 428 828Z"/>
+        <path  d="M484 437L815 315Q833 309 833 330L833 398Q833 438 795 455L622 521Z"/>
+        <path  d="M594 598L773 529Q791 523 791 545L791 602Q791 642 750 662L596 721Q593 722 593 718L593 600Z"/>
+      </svg>
+  </div>
+
+  <aside class="auth-card">
+    <strong>O museu dos artistas independentes</strong>
+    <span>Publique suas obras, descubra novos talentos e receba propostas de trabalho.</span>
+  </aside>
+</div>
+<a class="skip-link" href="#main">Pular para o conteúdo</a>
+
+<!-- HEADER -->
+<header class="fa-header sticky-top">
+  <nav class="navbar navbar-expand-lg container-xl" aria-label="Navegação principal">
+    <a class="navbar-brand me-3 d-flex align-items-center gap-3" href="#/" aria-label="FreeArt — página inicial">
+      <svg class="fa-logo" viewBox="426 310 409 632" aria-hidden="true" focusable="false">
+        <path fill="currentColor" d="M428 478Q428 449 452 447Q462 446 470 452L595 532Q570 545 570 572L570 930Q570 940 561 937L445 858Q428 846 428 828Z"/>
+        <path fill="currentColor" d="M484 437L815 315Q833 309 833 330L833 398Q833 438 795 455L622 521Z"/>
+        <path fill="currentColor" d="M594 598L773 529Q791 523 791 545L791 602Q791 642 750 662L596 721Q593 722 593 718L593 600Z"/>
+      </svg>
+      <span>FreeArt</span>
+    </a>
+    <form class="input-group fa-search d-none d-sm-flex" role="search" onsubmit="return false">
+      <span class="input-group-text"><i class="bi bi-search" aria-hidden="true"></i></span>
+      <input type="search" class="form-control" placeholder="Buscar artistas, obras..." aria-label="Barra de pesquisa">
+    </form>
+    <button class="navbar-toggler ms-auto" type="button" data-bs-toggle="collapse" data-bs-target="#nav" aria-controls="nav" aria-expanded="false" aria-label="Abrir menu">
+      <i class="bi bi-list fs-3" aria-hidden="true"></i>
+    </button>
+    <div class="collapse navbar-collapse" id="nav">
+      <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-1">
+        <li class="nav-item"><a class="nav-link active" id="navHome" href="#/" aria-current="page">Início</a></li>
+        <li class="nav-item"><a class="nav-link" id="navCats" href="#/categorias">Categorias</a></li>
+        <li class="nav-item"><a class="nav-link" id="navSvc" href="#/servicos">Serviços</a></li>
+        <li class="nav-item position-relative"><a class="nav-link" id="navNotif" href="#/notificacoes">Notificações <span class="badge rounded-pill text-bg-danger badge-notif" id="notifBadge">3<span class="visually-hidden"> notificações novas</span></span></a></li>
+        <li class="nav-item"><a class="nav-link" id="navHelp" href="#/ajuda">Ajuda</a></li>
+        <li class="nav-item ms-lg-1 mt-2 mt-lg-0"><button type="button" class="fa-btn nav-publish" data-bs-toggle="modal" data-bs-target="#composeModal">Publicar sua arte</button></li>
+        <li class="nav-item ms-lg-2 mt-2 mt-lg-0">
+          <button id="themeToggle" class="theme-toggle" type="button" role="switch" aria-checked="false" aria-label="Alternar modo escuro">
+            <span id="themeLabel">Claro</span>
+            <span class="track"><span class="thumb"><i id="themeIcon" class="bi bi-sun-fill" aria-hidden="true"></i></span></span>
+          </button>
+        </li>
+      </ul>
+    </div>
+  </nav>
+</header>
+
+<div class="container-xl py-3">
+  <div class="row g-3">
+
+    <!-- LEFT -->
+    <aside class="col-lg-3 order-2 order-lg-1" aria-label="Perfil e atalhos">
+      <div class="sticky-col d-grid gap-3">
+        <section class="fa-card p-3 text-center" aria-labelledby="perfilTitulo">
+          <h2 id="perfilTitulo" class="visually-hidden">Perfil</h2>
+          <a href="#/perfil/lucassilva" class="d-inline-block text-decoration-none mb-2" aria-label="Ver meu perfil">
+            <div class="status-ring"><div id="sbAvatar" data-user="lucassilva" class="avatar avatar-lg" style="background:#7b2d8b" role="img" aria-label="Foto de perfil">LS</div></div>
+          </a>
+          <h3 class="h5 mb-0"><a class="user-link" href="#/perfil/lucassilva" data-user="lucassilva" id="sbName">Lucas Silva</a></h3>
+          <p class="text-muted-fa small mb-2" id="sbHandle">@lucassilva</p>
+          <p class="small mb-3" id="sbBio">Usuário comum em busca de novos tipos de entretenimento e conhecimento nesta rede social.</p>
+          <div class="d-flex flex-wrap justify-content-center gap-2 mb-3">
+            <span class="fa-tag accent"><i id="sbSpecIcon" class="bi bi-compass" aria-hidden="true"></i> <span id="sbSpec">Entusiasta</span></span>
+            <span class="fa-tag"><i class="bi bi-geo-alt" aria-hidden="true"></i> <span id="sbLoc">Rio de Janeiro, RJ</span></span>
+          </div>
+          <p class="small text-muted-fa mb-0"><i class="bi bi-cake2" aria-hidden="true"></i> <span id="sbBirth">Nascimento: 14/03/1998</span></p>
+        </section>
+        <nav class="fa-card p-2" aria-label="Acesso rápido">
+          <a class="quick-link" id="navProfile" href="#/perfil/lucassilva"><i class="bi bi-person" aria-hidden="true"></i> Perfil</a>
+          <a class="quick-link" href="#"><i class="bi bi-bookmark-heart" aria-hidden="true"></i> Itens Salvos</a>
+          <a class="quick-link" href="#"><i class="bi bi-people" aria-hidden="true"></i> Comunidades</a>
+          <a class="quick-link" id="navLogout" href="#"><i class="bi bi-box-arrow-right" aria-hidden="true"></i> Sair</a>
+        </nav>
+      </div>
+    </aside>
+
+    <!-- CENTER -->
+    <main id="main" class="col-lg-6 order-1 order-lg-2">
+      <h1 class="visually-hidden" id="pageTitle">Página Principal</h1>
+
+      <section id="catPanel" class="cat-panel fa-card" hidden aria-labelledby="catPanelTitle">
+        <div class="cat-head">
+          <span class="cat-eyebrow"><i class="bi bi-grid-3x3-gap" aria-hidden="true"></i> Categorias</span>
+          <h2 class="visually-hidden" id="catPanelTitle">Escolha uma categoria</h2>
+          <a href="#/" class="cat-close" aria-label="Fechar categorias e voltar ao feed padrão"><i class="bi bi-x-lg" aria-hidden="true"></i></a>
+        </div>
+        <div id="catChips" class="cat-chips"></div>
+        <div class="cat-now" id="catNow" aria-live="polite">
+          <span id="catNowMsg"></span>
+          <a id="catNowBack" href="#/" class="fa-btn fa-btn-ghost btn-sm" hidden><i class="bi bi-arrow-left" aria-hidden="true"></i> Feed padrão</a>
+        </div>
+        <p class="cat-soon">Mais opções em breve…</p>
+      </section>
+
+
+            <section id="svcView" hidden aria-labelledby="svcTitle">
+        <div class="fa-card svc-head">
+          <div class="svc-top">
+            <div>
+              <span class="cat-eyebrow"><i class="bi bi-briefcase" aria-hidden="true"></i> Serviços</span>
+              <h2 id="svcTitle" class="svc-title">Contrate ou ofereça talento</h2>
+              <p class="svc-sub">Peça um serviço ou envie propostas a quem precisa.</p>
+            </div>
+            <button type="button" id="svcNew" class="fa-btn" data-bs-toggle="modal" data-bs-target="#reqModal"><i class="bi bi-plus-lg" aria-hidden="true"></i> Pedir um serviço</button>
+          </div>
+          <div class="nav nav-tabs profile-tabs" role="tablist" id="svcTabs" aria-label="Seções de serviços">
+            <button class="nav-link active" type="button" role="tab" aria-selected="true" data-svc-tab="explorar">Explorar</button>
+            <button class="nav-link" type="button" role="tab" aria-selected="false" tabindex="-1" data-svc-tab="propostas">Minhas propostas <span class="svc-n" data-n="propostas"></span></button>
+            <button class="nav-link" type="button" role="tab" aria-selected="false" tabindex="-1" data-svc-tab="salvos">Salvos <span class="svc-n" data-n="salvos"></span></button>
+            <button class="nav-link" type="button" role="tab" aria-selected="false" tabindex="-1" data-svc-tab="pedidos">Meus pedidos <span class="svc-n" data-n="pedidos"></span></button>
+          </div>
+          <div class="svc-tools">
+            <div id="svcChips" class="cat-chips" role="group" aria-label="Filtrar por categoria"></div>
+            <label class="svc-sort"><span class="visually-hidden">Ordenar por</span>
+              <select id="svcSort" class="form-select form-select-sm">
+                <option value="recentes">Mais recentes</option>
+                <option value="menos">Menos propostas</option>
+                <option value="mais">Mais propostas</option>
+              </select>
+            </label>
+          </div>
+        </div>
+        <div id="svcList" aria-live="polite"></div>
+        <div id="svcEmpty" class="fa-card p-4 text-center text-muted-fa mb-3" hidden>
+          <i id="svcEmptyIcon" class="bi bi-search fs-2 d-block mb-2" aria-hidden="true"></i>
+          <p class="mb-0" id="svcEmptyMsg"></p>
+        </div>
+      </section>
+
+      <section id="notifView" hidden aria-labelledby="notifTitle">
+        <div class="fa-card notif-head">
+          <div class="notif-top">
+            <div>
+              <span class="cat-eyebrow"><i class="bi bi-bell" aria-hidden="true"></i> Notificações</span>
+              <h2 id="notifTitle" class="svc-title">O que está acontecendo</h2>
+              <p class="svc-sub" id="notifSub"></p>
+            </div>
+            <button type="button" id="notifAll" class="fa-btn fa-btn-ghost btn-sm"><i class="bi bi-check2-all" aria-hidden="true"></i> Marcar todas como lidas</button>
+          </div>
+          <div class="nav nav-tabs profile-tabs notif-tabs" role="tablist" id="notifTabs" aria-label="Filtrar notificações">
+            <button class="nav-link active" type="button" role="tab" aria-selected="true" data-ntab="todas">Todas</button>
+            <button class="nav-link" type="button" role="tab" aria-selected="false" tabindex="-1" data-ntab="nao">Não lidas <span class="svc-n" id="notifUnreadN"></span></button>
+            <button class="nav-link" type="button" role="tab" aria-selected="false" tabindex="-1" data-ntab="curtidas">Curtidas</button>
+            <button class="nav-link" type="button" role="tab" aria-selected="false" tabindex="-1" data-ntab="seguidores">Seguidores</button>
+            <button class="nav-link" type="button" role="tab" aria-selected="false" tabindex="-1" data-ntab="conversas">Conversas</button>
+          </div>
+        </div>
+        <div id="notifList" aria-live="polite"></div>
+        <div id="notifEmpty" class="fa-card p-4 text-center text-muted-fa mb-3" hidden>
+          <i id="notifEmptyIcon" class="bi bi-bell-slash fs-2 d-block mb-2" aria-hidden="true"></i>
+          <p class="mb-0" id="notifEmptyMsg"></p>
+        </div>
+      </section>
+
+      <section id="helpView" hidden aria-label="Ajuda">
+        <div id="helpList" class="help-list" aria-live="polite"></div>
+        <div class="fa-card help-contact" id="helpContact">
+          <div class="d-flex align-items-start gap-3 mb-3">
+            <span class="help-ico" aria-hidden="true"><i class="bi bi-chat-heart"></i></span>
+            <div>
+              <h3 class="svc-title mt-0">Não achou o que procurava?</h3>
+              <p class="svc-sub">Conte o que aconteceu e a equipe responde por aqui.</p>
+            </div>
+          </div>
+          <form id="helpForm" novalidate>
+            <div class="row g-2">
+              <div class="col-sm-5">
+                <label for="helpSubject" class="form-label small text-muted-fa">Assunto</label>
+                <select id="helpSubject" class="form-select">
+                  <option>Dúvida</option>
+                  <option>Problema técnico</option>
+                  <option>Denúncia</option>
+                  <option>Sugestão</option>
+                </select>
+              </div>
+              <div class="col-12">
+                <label for="helpMsg" class="form-label small text-muted-fa">Mensagem</label>
+                <textarea id="helpMsg" class="form-control" rows="4" maxlength="600" placeholder="Descreva com o máximo de detalhes que puder"></textarea>
+                <div class="d-flex justify-content-between mt-1 small text-muted-fa"><span id="helpErr" class="help-err" role="alert"></span><span id="helpCount">0/600</span></div>
+              </div>
+            </div>
+            <button type="submit" class="fa-btn mt-2"><i class="bi bi-send" aria-hidden="true"></i> Enviar mensagem</button>
+          </form>
+        </div>
+      </section>
+
+      <section id="profileView" hidden aria-labelledby="pvName">
+        <div class="fa-card overflow-hidden mb-3">
+          <div class="pv-topbar d-flex align-items-center gap-3 px-3 py-2">
+            <a href="#/" class="action-btn p-2" aria-label="Voltar ao início"><i class="bi bi-arrow-left" aria-hidden="true"></i></a>
+            <div>
+              <div class="fw-bold lh-sm" id="pvTopName"></div>
+              <div class="small text-muted-fa" id="pvTopCount"></div>
+            </div>
+          </div>
+          <div class="pv-banner" id="pvBanner" role="img" aria-label="Capa do perfil"></div>
+          <div class="px-3 pb-3">
+            <div class="pv-head d-flex justify-content-between align-items-end">
+              <div id="pvAvatar" class="avatar avatar-xl" role="img" aria-label="Foto de perfil"></div>
+              <div class="d-flex gap-2">
+                <button id="pvEdit" class="fa-btn fa-btn-ghost" type="button" data-bs-toggle="modal" data-bs-target="#editModal"><i class="bi bi-pencil" aria-hidden="true"></i> Editar perfil</button>
+                <button id="pvMsg" class="fa-btn fa-btn-ghost" type="button" data-msg aria-label="Enviar mensagem"><i class="bi bi-chat-dots" aria-hidden="true"></i></button>
+                <button id="pvFollow" class="fa-btn" type="button" data-follow aria-pressed="false">Seguir</button>
+              </div>
+            </div>
+            <h2 class="h4 mb-0" id="pvName"></h2>
+            <p class="text-muted-fa mb-2" id="pvHandle"></p>
+            <p class="mb-3" id="pvBio"></p>
+            <div class="d-flex flex-wrap gap-2 mb-3">
+              <span class="fa-tag accent"><i id="pvSpecIcon" class="bi bi-brush" aria-hidden="true"></i> <span id="pvSpec"></span></span>
+              <span class="fa-tag"><i class="bi bi-geo-alt" aria-hidden="true"></i> <span id="pvLoc"></span></span>
+              <span class="fa-tag"><i class="bi bi-cake2" aria-hidden="true"></i> <span id="pvBirth"></span></span>
+            </div>
+            <div class="d-flex flex-wrap gap-4 small">
+              <span><strong id="pvWorks"></strong> <span class="text-muted-fa" id="pvWorksLbl">Obras</span></span>
+              <span><strong id="pvFollowing"></strong> <span class="text-muted-fa">Seguindo</span></span>
+              <span><strong id="pvFollowers"></strong> <span class="text-muted-fa">Seguidores</span></span>
+            </div>
+          </div>
+          <div class="nav nav-tabs profile-tabs" id="profileTabs" role="tablist" aria-label="Conteúdo do perfil">
+            <button class="nav-link active" type="button" role="tab" aria-selected="true" data-filter="obras">Obras</button>
+            <button class="nav-link" type="button" role="tab" aria-selected="false" tabindex="-1" data-filter="midia">Mídia</button>
+            <button class="nav-link" type="button" role="tab" aria-selected="false" tabindex="-1" data-filter="curtidas">Curtidas</button>
+          </div>
+        </div>
+      </section>
+
+      <div id="feedEmpty" class="fa-card p-4 text-center text-muted-fa mb-3" hidden>
+        <i id="feedEmptyIcon" class="bi bi-brush fs-2 d-block mb-2" aria-hidden="true"></i>
+        <p class="mb-0" id="feedEmptyMsg"></p>
+      </div>
+
+      <section id="feed" aria-label="Feed de obras" class="d-grid gap-3">
+
+        <article class="fa-card p-3" data-user="ottobarbosa">
+          <header class="d-flex align-items-center gap-3 mb-3">
+            <a href="#/perfil/ottobarbosa" data-user="ottobarbosa" class="avatar-link" tabindex="-1" aria-hidden="true"><div class="avatar" style="background:url(img/otto.jpg) center/cover no-repeat" role="img" aria-label="Foto de Otto Barbosa"></div></a>
+            <div class="flex-grow-1">
+              <h3 class="h6 mb-0"><a class="user-link" href="#/perfil/ottobarbosa" data-user="ottobarbosa">Otto Barbosa</a></h3>
+              <div class="small text-muted-fa"><span class="fa-tag accent">Comédia</span> · <time>agora há pouco</time></div>
+            </div>
+            <button class="action-btn" aria-label="Mais opções"><i class="bi bi-three-dots" aria-hidden="true"></i></button>
+          </header>
+          <p>Show de palhaçaria no Grande Circo Alegria: malabares, risadas e plateia lotada.</p>
+          <div class="media-box is-video"><img src="img/circo-alegria.jpg" alt="Otto Barbosa, vestido de palhaço, fazendo malabares no palco do Grande Circo Alegria diante da plateia" loading="lazy"><button class="play" aria-label="Reproduzir vídeo"><i class="bi bi-play-fill" aria-hidden="true"></i></button><span class="vid-time">3:24</span></div>
+          <footer class="d-flex gap-2 mt-3 border-top pt-2" style="border-color:var(--border-color)!important">
+            <button class="action-btn like-btn" aria-pressed="false"><i class="bi bi-heart" aria-hidden="true"></i> Curtir <span class="count">0</span></button>
+            <button class="action-btn"><i class="bi bi-chat" aria-hidden="true"></i> Comentários <span>0</span></button>
+            <button class="action-btn repost-btn" aria-pressed="false"><i class="bi bi-arrow-repeat" aria-hidden="true"></i> Repost <span class="count">0</span></button>
+          </footer>
+        </article>
+
+        <article class="fa-card p-3" data-user="thiagoramos">
+          <header class="d-flex align-items-center gap-3 mb-3">
+            <a href="#/perfil/thiagoramos" data-user="thiagoramos" class="avatar-link" tabindex="-1" aria-hidden="true"><div class="avatar" style="background:url(img/thiago.jpg) center/cover no-repeat" role="img" aria-label="Foto de Thiago Ramos"></div></a>
+            <div class="flex-grow-1">
+              <h3 class="h6 mb-0"><a class="user-link" href="#/perfil/thiagoramos" data-user="thiagoramos">Thiago Ramos</a></h3>
+              <div class="small text-muted-fa"><span class="fa-tag accent">Pintura</span> · <time>há 2 h</time></div>
+            </div>
+            <div class="dropdown">
+              <button class="action-btn" data-bs-toggle="dropdown" aria-label="Mais opções" aria-expanded="false"><i class="bi bi-three-dots" aria-hidden="true"></i></button>
+              <ul class="dropdown-menu dropdown-menu-end"><li><a class="dropdown-item" href="#">Salvar</a></li><li><a class="dropdown-item" href="#">Denunciar</a></li></ul>
+            </div>
+          </header>
+          <p>"Dupla Felina" — acrílica sobre tela, 20×25 cm.</p>
+          <div class="media-box is-photo"><img src="img/dupla-felina.jpg" alt="Pintura 'Dupla Felina': um gato marrom e um gato rosa sobre fundo xadrez verde-oliva e creme" loading="lazy"></div>
+          <footer class="d-flex gap-2 mt-3 border-top pt-2" style="border-color:var(--border-color)!important">
+            <button class="action-btn like-btn" aria-pressed="false"><i class="bi bi-heart" aria-hidden="true"></i> Curtir <span class="count">128</span></button>
+            <button class="action-btn"><i class="bi bi-chat" aria-hidden="true"></i> Comentários <span>14</span></button>
+            <button class="action-btn repost-btn" aria-pressed="false"><i class="bi bi-arrow-repeat" aria-hidden="true"></i> Repost <span class="count">9</span></button>
+          </footer>
+        </article>
+
+        <article class="fa-card p-3" data-user="carlasa">
+          <header class="d-flex align-items-center gap-3 mb-3">
+            <a href="#/perfil/carlasa" data-user="carlasa" class="avatar-link" tabindex="-1" aria-hidden="true"><div class="avatar" style="background:url(img/carla.jpg) center/cover no-repeat" role="img" aria-label="Foto de Carla Sá"></div></a>
+            <div class="flex-grow-1">
+              <h3 class="h6 mb-0"><a class="user-link" href="#/perfil/carlasa" data-user="carlasa">Carla Sá</a></h3>
+              <div class="small text-muted-fa"><span class="fa-tag accent">Música</span> · <time>há 5 h</time></div>
+            </div>
+            <button class="action-btn" aria-label="Mais opções"><i class="bi bi-three-dots" aria-hidden="true"></i></button>
+          </header>
+          <p>Rascunho de "Maré Baixa", gravado no violão numa tarde de domingo.</p>
+          <div class="audio-box" data-dur="167">
+            <button class="ap-btn" aria-label="Reproduzir áudio"><i class="bi bi-play-fill" aria-hidden="true"></i></button>
+            <div class="wave" role="slider" tabindex="0" aria-label="Posição do áudio" aria-valuemin="0" aria-valuemax="167" aria-valuenow="0" aria-valuetext="0:00 de 2:47"></div>
+            <span class="ap-time"><b>0:00</b> / 2:47</span>
+          </div>
+          <footer class="d-flex gap-2 mt-3 border-top pt-2" style="border-color:var(--border-color)!important">
+            <button class="action-btn like-btn" aria-pressed="false"><i class="bi bi-heart" aria-hidden="true"></i> Curtir <span class="count">76</span></button>
+            <button class="action-btn"><i class="bi bi-chat" aria-hidden="true"></i> Comentários <span>6</span></button>
+            <button class="action-btn repost-btn" aria-pressed="false"><i class="bi bi-arrow-repeat" aria-hidden="true"></i> Repost <span class="count">3</span></button>
+          </footer>
+        </article>
+
+      </section>
+    </main>
+
+    <!-- RIGHT -->
+    <aside class="col-lg-3 order-3" aria-label="Chat de mensagens">
+      <section class="fa-card p-3 sticky-col" aria-labelledby="chatTitulo">
+        <h2 id="chatTitulo" class="h6 mb-3"><i class="bi bi-chat-dots text-accent" aria-hidden="true"></i> Mensagens</h2>
+        <div id="chatList">
+          <button class="chat-item" data-name="Thiago Ramos" data-user="thiagoramos"><span class="position-relative"><span class="avatar" style="background:url(img/thiago.jpg) center/cover no-repeat"></span><span class="dot on"><span class="visually-hidden">online</span></span></span><span><strong class="d-block small">Thiago Ramos</strong><span class="prev d-block">Adorei a nova série!</span></span></button>
+          <button class="chat-item" data-name="Carla Sá" data-user="carlasa"><span class="position-relative"><span class="avatar" style="background:url(img/carla.jpg) center/cover no-repeat"></span><span class="dot on"><span class="visually-hidden">online</span></span></span><span><strong class="d-block small">Carla Sá</strong><span class="prev d-block">Vamos colaborar?</span></span></button>
+          <button class="chat-item" data-name="Mariana Tavares" data-user="marianatavares"><span class="position-relative"><span class="avatar" style="background:url(img/mariana.jpg) center/cover no-repeat"></span><span class="dot on"><span class="visually-hidden">online</span></span></span><span><strong class="d-block small">Mariana Tavares</strong><span class="prev d-block">Vi seu portfólio, vamos conversar?</span></span></button>
+          <button class="chat-item" data-name="Otto Barbosa" data-user="ottobarbosa"><span class="position-relative"><span class="avatar" style="background:url(img/otto.jpg) center/cover no-repeat"></span><span class="dot"><span class="visually-hidden">offline</span></span></span><span><strong class="d-block small">Otto Barbosa</strong><span class="prev d-block">Te mando o link amanhã.</span></span></button>
+        </div>
+        <div id="chatDrawer" class="border-top mt-2 pt-3" hidden style="border-color:var(--border-color)!important">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <strong id="chatWith" class="small"></strong>
+            <button id="chatClose" class="action-btn p-1" aria-label="Fechar conversa"><i class="bi bi-x-lg" aria-hidden="true"></i></button>
+          </div>
+          <div id="chatLog" class="chat-log" aria-live="polite"></div>
+          <form id="chatForm" class="d-flex gap-2 mt-2">
+            <label for="chatInput" class="visually-hidden">Mensagem</label>
+            <input id="chatInput" class="form-control form-control-sm" placeholder="Escreva..." autocomplete="off">
+            <button class="fa-btn px-3" aria-label="Enviar"><i class="bi bi-send" aria-hidden="true"></i></button>
+          </form>
+        </div>
+      </section>
+    </aside>
+  </div>
+</div>
+
+<footer class="container-xl pb-4 footer-fa text-center">© 2026 FreeArt — Descubra talentos, não popularidade.</footer>
+
+<!-- NOVA PUBLICAÇÃO (abre pelo botão "Publicar sua arte" no navbar) -->
+<div class="modal fade" id="composeModal" tabindex="-1" aria-labelledby="pubTitulo" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 id="pubTitulo" class="modal-title h6">Publicar sua arte</h2>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+      </div>
+      <div class="modal-body">
+        <ul class="nav nav-tabs mb-3" id="postTabs" role="tablist">
+          <li class="nav-item" role="presentation"><button class="nav-link active" data-bs-toggle="tab" data-bs-target="#tab-img" type="button" role="tab" aria-selected="true"><i class="bi bi-image" aria-hidden="true"></i> Imagem</button></li>
+          <li class="nav-item" role="presentation"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-vid" type="button" role="tab" aria-selected="false"><i class="bi bi-camera-video" aria-hidden="true"></i> Vídeo</button></li>
+          <li class="nav-item" role="presentation"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-aud" type="button" role="tab" aria-selected="false"><i class="bi bi-mic" aria-hidden="true"></i> Áudio</button></li>
+          <li class="nav-item" role="presentation"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-txt" type="button" role="tab" aria-selected="false"><i class="bi bi-type" aria-hidden="true"></i> Texto</button></li>
+        </ul>
+        <div class="tab-content">
+          <div class="tab-pane fade show active" id="tab-img" role="tabpanel">
+            <button type="button" class="dropzone" id="imgDrop"><i class="bi bi-cloud-arrow-up fs-3" aria-hidden="true"></i><div>Arraste uma imagem ou clique para escolher<br><span class="small">JPG, PNG, WEBP ou GIF · até 10 MB</span></div></button>
+            <div id="imgPreview" class="img-preview" hidden>
+              <img id="imgPreviewImg" alt="Pré-visualização da imagem escolhida">
+              <button type="button" class="img-remove" id="imgRemove" aria-label="Remover imagem"><i class="bi bi-x-lg" aria-hidden="true"></i></button>
+            </div>
+            <input type="file" id="imgFile" accept="image/jpeg,image/png,image/webp,image/gif" hidden>
+            <p id="imgMsg" class="small text-danger mb-0 mt-2" role="status"></p>
+          </div>
+          <div class="tab-pane fade" id="tab-vid" role="tabpanel"><div class="dropzone"><i class="bi bi-film fs-3" aria-hidden="true"></i><div>Envie um vídeo (MP4, até 200 MB)</div></div></div>
+          <div class="tab-pane fade" id="tab-aud" role="tabpanel"><div class="dropzone"><i class="bi bi-soundwave fs-3" aria-hidden="true"></i><div>Envie um áudio (MP3, WAV)</div></div></div>
+          <div class="tab-pane fade" id="tab-txt" role="tabpanel"><label for="txtTitle" class="visually-hidden">Título</label><input id="txtTitle" class="form-control mb-2" placeholder="Título do texto (poema, roteiro, crônica...)"></div>
+        </div>
+        <label for="postDesc" class="visually-hidden">Descrição</label>
+        <textarea id="postDesc" class="form-control mt-3" rows="2" placeholder="Conte a história por trás da sua obra..."></textarea>
+        <div class="d-flex justify-content-between align-items-center mt-3">
+          <select id="postCat" class="form-select w-auto" aria-label="Categoria"><option>Comédia</option><option>Pintura</option><option>Música</option><option>Dança</option><option>Teatro</option><option>Literatura</option><option>Cinema</option><option>Fotografia</option><option>Escultura</option><option>Arquitetura</option><option>Arte digital</option><option>Caligrafia</option></select>
+          <button id="publishBtn" class="fa-btn" type="button"><i class="bi bi-send" aria-hidden="true"></i> Publicar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- EXCLUIR PUBLICAÇÃO -->
+<div class="modal fade" id="delModal" tabindex="-1" aria-labelledby="delTitulo" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-sm">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 id="delTitulo" class="modal-title h6">Excluir publicação?</h2>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+      </div>
+      <div class="modal-body small">Sua publicação vai sair do feed e do seu perfil. Essa ação não pode ser desfeita.</div>
+      <div class="modal-footer">
+        <button type="button" class="fa-btn fa-btn-ghost" data-bs-dismiss="modal">Cancelar</button>
+        <button type="button" class="fa-btn fa-btn-danger" id="delConfirm"><i class="bi bi-trash" aria-hidden="true"></i> Excluir</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MINI PERFIL (aparece ao passar o mouse sobre nome/foto) -->
+<div id="hovercard" class="hovercard" role="dialog" aria-label="Mini perfil" aria-hidden="true">
+  <div class="hc-banner" id="hcBanner"></div>
+  <div class="hc-body">
+    <div class="hc-head d-flex align-items-end justify-content-between">
+      <div class="position-relative"><div id="hcAvatar" class="avatar avatar-md" aria-hidden="true"></div><span id="hcDot" class="dot"></span></div>
+      <span class="small text-muted-fa" id="hcStatus"></span>
+    </div>
+    <p class="hc-name mb-0" id="hcName"></p>
+    <p class="small text-muted-fa mb-2" id="hcHandle"></p>
+    <p class="small hc-bio mb-2" id="hcBio"></p>
+    <div class="d-flex flex-wrap gap-2 mb-2">
+      <span class="fa-tag accent"><i id="hcSpecIcon" class="bi bi-brush" aria-hidden="true"></i> <span id="hcSpec"></span></span>
+      <span class="fa-tag"><i class="bi bi-geo-alt" aria-hidden="true"></i> <span id="hcLoc"></span></span>
+    </div>
+    <div class="d-flex gap-3 small mb-3">
+      <span><strong id="hcWorks"></strong> <span class="text-muted-fa" id="hcWorksLbl">Obras</span></span>
+      <span><strong id="hcFollowers"></strong> <span class="text-muted-fa">Seguidores</span></span>
+    </div>
+    <div class="d-flex gap-2">
+      <a id="hcView" class="fa-btn fa-btn-ghost flex-fill text-center text-decoration-none" href="#/">Ver perfil</a>
+      <button id="hcFollow" class="fa-btn" type="button" data-follow aria-pressed="false">Seguir</button>
+      <button id="hcMsg" class="fa-btn fa-btn-ghost" type="button" data-msg aria-label="Enviar mensagem"><i class="bi bi-chat-dots" aria-hidden="true"></i></button>
+    </div>
+  </div>
+</div>
+
+<!-- EDITAR PERFIL -->
+<div class="modal fade" id="editModal" tabindex="-1" aria-labelledby="editTitulo" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+    <form class="modal-content" id="editForm">
+      <div class="modal-header">
+        <h2 id="editTitulo" class="modal-title h6">Editar perfil</h2>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+      </div>
+      <div class="modal-body d-grid gap-3">
+        <div class="ed-media">
+          <div class="ed-banner" id="edBanner" role="img" aria-label="Pré-visualização da capa">
+            <button type="button" class="ed-cam" id="edBannerBtn" aria-label="Alterar capa"><i class="bi bi-camera" aria-hidden="true"></i></button>
+          </div>
+          <div class="ed-avrow d-flex align-items-end justify-content-between">
+            <div class="ed-avatar-wrap" id="edAvatarWrap">
+              <div class="avatar avatar-xl" id="edAvatar" role="img" aria-label="Pré-visualização da foto"></div>
+              <button type="button" class="ed-cam" id="edAvatarBtn" aria-label="Alterar foto"><i class="bi bi-camera" aria-hidden="true"></i></button>
+            </div>
+            <div class="d-flex gap-3 pb-1">
+              <button type="button" class="ed-link" id="edAvatarRm" hidden>Remover foto</button>
+              <button type="button" class="ed-link" id="edBannerRm" hidden>Remover capa</button>
+            </div>
+          </div>
+          <p class="small text-muted-fa mb-0 mt-2" id="edMsg" role="status">Clique na câmera ou arraste uma imagem para cá. Depois você ajusta zoom, posição e giro.</p>
+          <input type="file" id="edAvatarFile" accept="image/*" hidden>
+          <input type="file" id="edBannerFile" accept="image/*" hidden>
+        </div>
+        <div><label for="edName" class="form-label small fw-bold">Nome artístico</label><input id="edName" class="form-control" maxlength="40" required></div>
+        <div><label for="edBio" class="form-label small fw-bold">Bio</label><textarea id="edBio" class="form-control" rows="3" maxlength="160"></textarea></div>
+        <div class="row g-3">
+          <div class="col-sm-7"><label for="edLoc" class="form-label small fw-bold">Localização</label><input id="edLoc" class="form-control" maxlength="40"></div>
+          <div class="col-sm-5"><label for="edSpec" class="form-label small fw-bold">Especialidade</label>
+            <select id="edSpec" class="form-select"><option>Pintura</option><option>Design</option><option>Música</option><option>Vídeo</option><option>Comédia</option><option>Literatura</option><option>Entusiasta</option><option>Contratante</option></select>
+          </div>
+        </div>
+      </div>
+      <div class="modal-body crop-pane" role="group" aria-labelledby="editTitulo">
+        <div class="d-flex flex-column align-items-center gap-3">
+          <div id="cropFrame" class="crop-frame is-photo" tabindex="0" role="group" aria-label="Área de recorte. Arraste a imagem ou use as setas do teclado para mover.">
+            <img id="cropImg" alt="" draggable="false">
+            <div class="crop-ring"></div>
+          </div>
+          <div class="d-flex w-100 align-items-center gap-3">
+            <i class="bi bi-zoom-in" aria-hidden="true"></i>
+            <input type="range" id="cropZoom" class="form-range" min="1" max="3" step="0.01" value="1" aria-label="Zoom">
+          </div>
+          <div class="d-flex w-100 align-items-center justify-content-between gap-2">
+            <button type="button" id="cropRotate" class="fa-btn fa-btn-ghost"><i class="bi bi-arrow-clockwise" aria-hidden="true"></i> Girar</button>
+            <div class="d-flex gap-2">
+              <button type="button" id="cropCancel" class="fa-btn fa-btn-ghost">Cancelar</button>
+              <button type="button" id="cropOk" class="fa-btn"><i class="bi bi-check2" aria-hidden="true"></i> <span id="cropOkLbl">Usar foto</span></button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="fa-btn fa-btn-ghost" data-bs-dismiss="modal">Cancelar</button>
+        <button type="submit" class="fa-btn">Salvar</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Serviços: proposta -->
+<div class="modal fade" id="propModal" tabindex="-1" aria-labelledby="propTitulo" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <form class="modal-content" id="propForm" novalidate>
+      <div class="modal-header">
+        <h2 id="propTitulo" class="modal-title h6">Faça sua proposta</h2>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+      </div>
+      <div class="modal-body">
+        <p class="small text-muted-fa mb-3" id="propFor"></p>
+        <div class="row g-3">
+          <div class="col-6"><label class="form-label small fw-bold" for="propValue">Valor (R$)</label>
+            <input id="propValue" class="form-control" inputmode="decimal" placeholder="Ex.: 450" autocomplete="off"></div>
+          <div class="col-6"><label class="form-label small fw-bold" for="propDays">Prazo (dias) <span class="text-muted-fa fw-normal">opcional</span></label>
+            <input id="propDays" class="form-control" type="number" min="1" max="365" placeholder="Ex.: 7"></div>
+          <div class="col-12"><label class="form-label small fw-bold" for="propMsg">Mensagem</label>
+            <textarea id="propMsg" class="form-control" rows="4" maxlength="300" placeholder="Apresente seu trabalho e como pretende atender o pedido."></textarea>
+            <div class="d-flex justify-content-between small mt-1"><span id="propErr" class="text-danger" role="alert"></span><span class="text-muted-fa" id="propCount">0/300</span></div></div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="fa-btn fa-btn-ghost" data-bs-dismiss="modal">Cancelar</button>
+        <button type="submit" class="fa-btn" id="propSubmit">Enviar proposta</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Serviços: pedir um serviço -->
+<div class="modal fade" id="reqModal" tabindex="-1" aria-labelledby="reqTitulo" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <form class="modal-content" id="reqForm" novalidate>
+      <div class="modal-header">
+        <h2 id="reqTitulo" class="modal-title h6">Pedir um serviço</h2>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+      </div>
+      <div class="modal-body">
+        <div class="row g-3">
+          <div class="col-12"><label class="form-label small fw-bold" for="reqName">Título do pedido</label>
+            <input id="reqName" class="form-control" maxlength="80" placeholder="Ex.: Retrato a óleo da minha família" autocomplete="off"></div>
+          <div class="col-sm-6"><label class="form-label small fw-bold" for="reqCat">Categoria</label><select id="reqCat" class="form-select"></select></div>
+          <div class="col-sm-6"><label class="form-label small fw-bold" for="reqSub">Subcategoria</label><select id="reqSub" class="form-select"></select></div>
+          <div class="col-12"><label class="form-label small fw-bold" for="reqDesc">Descrição</label>
+            <textarea id="reqDesc" class="form-control" rows="4" maxlength="500" placeholder="Conte o que você precisa, data, local e referências."></textarea>
+            <div class="d-flex justify-content-between small mt-1"><span id="reqErr" class="text-danger" role="alert"></span><span class="text-muted-fa" id="reqCount">0/500</span></div></div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="fa-btn fa-btn-ghost" data-bs-dismiss="modal">Cancelar</button>
+        <button type="submit" class="fa-btn">Publicar pedido</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div id="toast" class="fa-toast" role="status" aria-live="polite" hidden></div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="js/script.js"></script>
+
+</body>
+</html>
